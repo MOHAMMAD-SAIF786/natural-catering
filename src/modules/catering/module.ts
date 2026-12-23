@@ -7,7 +7,7 @@ export default defineModule({
   id: 'catering',
   label: 'Catering',
   order: 45,
-  nav: [{ label: 'Catering', href: '/catering', order: 45 }],
+  nav: [{ label: 'Services', href: '/catering', order: 45 }],
   routes: [
     {
       path: '/catering',

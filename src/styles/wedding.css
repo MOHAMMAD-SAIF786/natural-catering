@@ -27,6 +27,7 @@
 .announcement-mid { color: #d9c4bd; font-size: 11.5px; text-align: center; }
 .announcement-phone { font-weight: 600; }
 .announcement-phone:hover { color: var(--gold-antique); }
+.announcement-phone-group { display: flex; align-items: center; gap: 14px; }
 
 /* ---------- Header refinements ---------- */
 .brand { gap: 11px; }

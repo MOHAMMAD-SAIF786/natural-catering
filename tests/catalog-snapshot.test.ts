@@ -22,6 +22,7 @@ const { addGalleryCategory, listCateringAdmin, loadCateringAdmin } = await impor
 const adminCatalog = await import('../src/modules/admin/service');
 
 after(() => {
+  getD1Client().close();
   rmSync(tempRoot, { recursive: true, force: true });
 });
 
@@ -118,7 +119,7 @@ async function seedCatalog(): Promise<void> {
     pricePaise: 90000,
     description: 'Grand menu',
     badge: '',
-    showOnHome: 1,
+    showOnHome: 0,
     isVisible: 1,
   });
 
@@ -147,6 +148,10 @@ test('catering pages render packages and menus without SQLite', async () => {
   assert.equal(page.packages.length, 2);
   // Ordered by price descending, like the previous SQLite query.
   assert.deepEqual(page.packages.map((pkg) => pkg.slug), ['platinum', 'silver']);
+  assert.deepEqual(page.mandaps.map((mandap) => mandap.slug), ['royal-mandap', 'lotus-mandap']);
+  assert.deepEqual(page.stages.map((stage) => stage.slug), ['royal-stage']);
+  assert.equal(page.equipment[0].items.length, 2);
+  assert.deepEqual(page.cateringCollection.map((pkg) => pkg.slug), ['silver']);
   const silver = page.packages.find((pkg) => pkg.slug === 'silver')!;
   assert.deepEqual(silver.features, ['Traditional Sweets']);
   assert.deepEqual(silver.bannerFeatures, ['Live counters']);
@@ -171,12 +176,8 @@ test('homepage is assembled from the catalog store with no SQLite reads', async 
   await seedCatalog();
 
   const home = await loadHomePage();
-  assert.equal(home.mandaps.length, 2);
-  assert.equal(home.mandaps[0].image, '/storage/m1.webp');
-  assert.equal(home.stages.length, 1);
-  assert.equal(home.equipment.length, 1);
-  assert.equal(home.equipment[0].itemCount, 2);
-  assert.equal(home.equipment[0].items[0].unit, 'per chair');
+  assert.deepEqual(home.cateringData.cateringCollection.map((pkg) => pkg.slug), ['silver']);
+  assert.deepEqual(home.cateringData.packages.map((pkg) => pkg.slug), ['platinum', 'silver']);
   assert.equal(home.galleryItems.length, 1);
   assert.equal(home.galleryItems[0].title, 'Royal mandap');
   assert.deepEqual(home.stats, { mandaps: 2, stages: 1, equipment: 2, gallery: 1 });

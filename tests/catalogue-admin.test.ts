@@ -31,7 +31,10 @@ const {
 const { getMandaps } = await import('../src/core/content/service');
 const { catalogueList } = await import('../src/modules/admin/handlers/catalogue');
 
-after(() => rmSync(tempRoot, { recursive: true, force: true }));
+after(() => {
+  getD1Client().close();
+  rmSync(tempRoot, { recursive: true, force: true });
+});
 
 function form(values: Record<string, string>): FormData {
   const data = new FormData();
@@ -52,13 +55,20 @@ function adminContext(search = '') {
 }
 
 test('catalogue D1 migration is idempotent', async () => {
-  const first = await migrateCatalogueAdmin(getD1Client());
+  const client = getD1Client();
+  await client.query('ALTER TABLE menu_items DROP COLUMN sort');
+
+  const first = await migrateCatalogueAdmin(client);
   const second = await migrateCatalogueAdmin(getD1Client());
-  assert.deepEqual(first.addedColumns, []);
+  assert.deepEqual(first.addedColumns, ['menu_items.sort']);
   assert.deepEqual(second.addedColumns, []);
-  const columns = await getD1Client().query<{ name: string }>('PRAGMA table_info(furniture_items)');
-  assert.equal(columns.results.some((column) => column.name === 'is_archived'), true);
-  const images = await getD1Client().query("SELECT name FROM sqlite_master WHERE type='table' AND name='catering_package_images'");
+  const columns = await client.query<{ name: string }>('PRAGMA table_info(menu_items)');
+  assert.equal(columns.results.some((column) => column.name === 'sort'), true);
+  await client.query('SELECT id, category_id, name, is_available, sort FROM menu_items ORDER BY sort ASC, id ASC');
+
+  const furnitureColumns = await client.query<{ name: string }>('PRAGMA table_info(furniture_items)');
+  assert.equal(furnitureColumns.results.some((column) => column.name === 'is_archived'), true);
+  const images = await client.query("SELECT name FROM sqlite_master WHERE type='table' AND name='catering_package_images'");
   assert.equal(images.results.length, 1);
 });
 

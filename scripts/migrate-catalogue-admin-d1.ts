@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import { getD1Client, type D1Client } from '../src/core/content/d1-client';
 
 interface ColumnMigration {
@@ -74,7 +75,8 @@ export async function migrateCatalogueAdmin(client: D1Client = getD1Client()): P
   return { addedColumns, createdTables: true };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+const invokedPath = process.argv[1] ? pathToFileURL(process.argv[1]).href : '';
+if (invokedPath && import.meta.url === invokedPath) {
   migrateCatalogueAdmin()
     .then((result) => console.log('Catalogue admin migration complete:', result))
     .catch((error) => {

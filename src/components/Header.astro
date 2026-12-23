@@ -35,10 +35,16 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       {settings?.announcementText || 'Wedding catering, décor & complete event planning — enquiries are quotations, not automatic bookings'}
     </span>
     {settings?.contactButtonsEnabled !== false && (
-      <a class="announcement-item announcement-phone" href={phoneHref}>
-        <Icon name="phone" size={13} />
-        {phone}
-      </a>
+      <div class="announcement-phone-group">
+        <a class="announcement-item announcement-phone" href="tel:+919798817242">
+          <Icon name="phone" size={13} />
+          +91 97988 17242
+        </a>
+        <a class="announcement-item announcement-phone" href="tel:+919122773406">
+          <Icon name="phone" size={13} />
+          +91 91227 73406
+        </a>
+      </div>
     )}
   </div>
 </div>
