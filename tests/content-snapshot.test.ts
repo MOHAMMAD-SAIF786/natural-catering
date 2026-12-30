@@ -217,7 +217,8 @@ test('only published and visible rows are requested from D1', async () => {
   assert.match(joined, /furniture_item_images/);
   assert.match(joined, /gallery_items WHERE is_visible = 1/);
   assert.match(joined, /video_previews WHERE is_published = 1/);
-  assert.equal(statements.length, 23, 'all public tables come from one batch');
+  assert.equal(statements.length, 24, 'all public tables come from one batch');
+  assert.match(joined, /SELECT id, is_visible, is_archived FROM catering_packages/);
 });
 
 test('builds a valid snapshot and a stable content version', () => {
@@ -286,7 +287,17 @@ test('rejects incomplete or inconsistent content', () => {
   const unsafeSlug = buildSnapshot(validRows({ furnitureCategories: [{ ...validRows().furnitureCategories[0], slug: '../evil' }] }));
   assert.throws(() => validateSnapshotData(unsafeSlug), /unsafe slug/);
 
-  const noCatering = buildSnapshot(validRows({ cateringPackages: [] }));
+  const noCatering = buildSnapshot(
+    validRows({
+      cateringPackages: [],
+      cateringFeatures: [],
+      bannerFeatures: [],
+      guestPricing: [],
+      menuSections: [],
+      menuCategories: [],
+      menuItems: [],
+    }),
+  );
   assert.throws(() => validateSnapshotData(noCatering), /no visible packages/);
 
   const danglingMenuItem = buildSnapshot(
@@ -294,10 +305,51 @@ test('rejects incomplete or inconsistent content', () => {
   );
   assert.throws(() => validateSnapshotData(danglingMenuItem), /references a missing category/);
 
-  const orphanFeature = buildSnapshot(
-    validRows({ cateringFeatures: [{ id: 9, package_id: 999, name: 'Orphan feature' }] }),
+  assert.throws(
+    () => buildSnapshot(validRows({ cateringFeatures: [{ id: 9, package_id: 999, name: 'Orphan feature' }] })),
+    /references a missing package/,
   );
-  assert.throws(() => validateSnapshotData(orphanFeature), /hidden\/missing package/);
+});
+
+test('filters package child rows for hidden packages but rejects rows for deleted packages', () => {
+  const rows = validRows({
+    cateringPackageRegistry: [
+      { id: 6, is_visible: 1, is_archived: 0 },
+      { id: 10, is_visible: 0, is_archived: 0 },
+    ],
+    cateringFeatures: [
+      ...validRows().cateringFeatures,
+      { id: 10, package_id: 10, name: 'Hidden feature' },
+    ],
+    bannerFeatures: [
+      ...validRows().bannerFeatures,
+      { id: 11, package_id: 10, name: 'Hidden banner' },
+    ],
+    guestPricing: [
+      ...validRows().guestPricing,
+      { id: 12, package_id: 10, guest_count: 50, price_per_plate_paise: 45000, sort: 1 },
+    ],
+    menuSections: [
+      ...validRows().menuSections,
+      { id: 13, package_id: 10, title: 'Hidden section', has_category: 1, available_items: 0, max_selection: 2, sort: 1 },
+    ],
+    menuCategories: [
+      ...validRows().menuCategories,
+      { id: 14, section_id: 13, title: 'Hidden category', sort: 1 },
+    ],
+    menuItems: [
+      ...validRows().menuItems,
+      { id: 15, category_id: 14, name: 'Hidden item', is_available: 1, sort: 1 },
+    ],
+  });
+
+  const snapshot = buildSnapshot(rows);
+  assert.equal(snapshot.cateringMenu.features.some((feature) => feature.name === 'Hidden feature'), false);
+  assert.equal(snapshot.cateringMenu.bannerFeatures.some((feature) => feature.name === 'Hidden banner'), false);
+  assert.equal(snapshot.cateringMenu.guestPricing.some((tier) => tier.id === 12), false);
+  assert.equal(snapshot.cateringMenu.sections.some((section) => section.title === 'Hidden section'), false);
+  assert.equal(snapshot.cateringMenu.categories.some((category) => category.title === 'Hidden category'), false);
+  assert.equal(snapshot.cateringMenu.items.some((item) => item.name === 'Hidden item'), false);
 });
 
 test('resolveSyncConfig reports missing credentials and resolves configured ones', () => {
@@ -349,7 +401,7 @@ test('validation failure is an error and leaves no files behind', async () => {
     syncContent({
       fetcher: {
         async batch<T>(input: Array<{ sql: string }>): Promise<Array<{ results: T[] }>> {
-          assert.equal(input.length, 23);
+          assert.equal(input.length, 24);
           return rowsToBatchResults(rows) as Array<{ results: T[] }>;
         },
       },
@@ -441,5 +493,6 @@ function rowsToBatchResults(rows: PublicContentRows): Array<{ results: Array<Rec
     { results: rows.videos },
     { results: rows.cateringImages },
     { results: rows.furnitureImages ?? [] },
+    { results: rows.cateringPackageRegistry ?? rows.cateringPackages },
   ];
 }

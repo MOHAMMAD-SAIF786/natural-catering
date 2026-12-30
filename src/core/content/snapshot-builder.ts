@@ -168,6 +168,7 @@ export async function fetchPublicContentRows(client: SnapshotRowFetcher): Promis
     { sql: 'SELECT * FROM video_previews WHERE is_published = 1 ORDER BY sort_order ASC, id DESC' },
     { sql: 'SELECT id, package_id, image_url, alt_text, sort_order FROM catering_package_images ORDER BY sort_order ASC, id ASC' },
     { sql: 'SELECT id, item_id, image_url, alt_text, sort_order FROM furniture_item_images ORDER BY sort_order ASC, id ASC' },
+    { sql: 'SELECT id, is_visible, is_archived FROM catering_packages ORDER BY id ASC' },
   ];
 
   const results = await client.batch(statements);
@@ -197,6 +198,7 @@ export async function fetchPublicContentRows(client: SnapshotRowFetcher): Promis
     videos: rowsAt(20),
     cateringImages: rowsAt(21),
     furnitureImages: rowsAt(22),
+    cateringPackageRegistry: rowsAt(23),
   };
 }
 
@@ -464,6 +466,74 @@ function mapVideo(row: ContentRow): VideoPreviewItem {
  * can be unit tested and reused by the publish-readiness check.
  */
 export function buildSnapshot(rows: PublicContentRows): PublicContentSnapshot {
+  const allCateringPackageIds = new Set(
+    (rows.cateringPackageRegistry ?? rows.cateringPackages).map((row) => Number(row.id ?? 0)),
+  );
+  const visibleCateringPackageIds = new Set(rows.cateringPackages.map((row) => Number(row.id ?? 0)));
+  const missingCateringPackageProblems: string[] = [];
+  const checkCateringPackageReference = (table: string, packageId: number, label: string): void => {
+    if (!allCateringPackageIds.has(packageId)) {
+      missingCateringPackageProblems.push(`${table}: ${label} references a missing package (${packageId})`);
+    }
+  };
+
+  for (const feature of rows.cateringFeatures) {
+    checkCateringPackageReference(
+      'catering_features',
+      Number(feature.package_id ?? 0),
+      `"${String(feature.name ?? '')}"`,
+    );
+  }
+  for (const feature of rows.bannerFeatures) {
+    checkCateringPackageReference(
+      'banner_features',
+      Number(feature.package_id ?? 0),
+      `"${String(feature.name ?? '')}"`,
+    );
+  }
+  for (const tier of rows.guestPricing) {
+    checkCateringPackageReference(
+      'guest_pricing',
+      Number(tier.package_id ?? 0),
+      `tier ${Number(tier.id ?? 0)}`,
+    );
+  }
+  for (const section of rows.menuSections) {
+    checkCateringPackageReference(
+      'menu_sections',
+      Number(section.package_id ?? 0),
+      `"${String(section.title ?? '')}"`,
+    );
+  }
+  if (missingCateringPackageProblems.length > 0) {
+    throw new SnapshotValidationError(missingCateringPackageProblems);
+  }
+
+  const visibleCateringFeatures = rows.cateringFeatures.filter((row) =>
+    visibleCateringPackageIds.has(Number(row.package_id ?? 0)),
+  );
+  const visibleBannerFeatures = rows.bannerFeatures.filter((row) =>
+    visibleCateringPackageIds.has(Number(row.package_id ?? 0)),
+  );
+  const visibleGuestPricing = rows.guestPricing.filter((row) =>
+    visibleCateringPackageIds.has(Number(row.package_id ?? 0)),
+  );
+  const visibleMenuSections = rows.menuSections.filter((row) =>
+    visibleCateringPackageIds.has(Number(row.package_id ?? 0)),
+  );
+  const visibleMenuSectionIds = new Set(visibleMenuSections.map((row) => Number(row.id ?? 0)));
+  const allMenuSectionIds = new Set(rows.menuSections.map((row) => Number(row.id ?? 0)));
+  const visibleMenuCategories = rows.menuCategories.filter((row) =>
+    visibleMenuSectionIds.has(Number(row.section_id ?? 0)) ||
+    !allMenuSectionIds.has(Number(row.section_id ?? 0)),
+  );
+  const visibleMenuCategoryIds = new Set(visibleMenuCategories.map((row) => Number(row.id ?? 0)));
+  const allMenuCategoryIds = new Set(rows.menuCategories.map((row) => Number(row.id ?? 0)));
+  const visibleMenuItems = rows.menuItems.filter((row) =>
+    visibleMenuCategoryIds.has(Number(row.category_id ?? 0)) ||
+    !allMenuCategoryIds.has(Number(row.category_id ?? 0)),
+  );
+
   const mandapGallery = new Map<number, MandapItem['gallery']>();
   for (const g of rows.mandapGallery) {
     const mandapId = Number(g.mandap_id ?? 0);
@@ -525,13 +595,13 @@ export function buildSnapshot(rows: PublicContentRows): PublicContentSnapshot {
       const legacyFeatures = pkg.features;
       pkg.features = [
         ...new Set([
-          ...rows.cateringFeatures
+          ...visibleCateringFeatures
             .filter((feature) => Number(feature.package_id) === packageId)
             .map((feature) => String(feature.name ?? '')),
           ...legacyFeatures,
         ]),
       ];
-      const normalizedTiers = rows.guestPricing
+      const normalizedTiers = visibleGuestPricing
         .filter((tier) => Number(tier.package_id) === packageId)
         .map((tier) => ({
           guest_count: Number(tier.guest_count ?? 0),
@@ -540,12 +610,12 @@ export function buildSnapshot(rows: PublicContentRows): PublicContentSnapshot {
         }));
       pkg.guest_pricing = normalizedTiers.length ? normalizedTiers : pkg.guest_pricing;
 
-      const packageSections = rows.menuSections.filter((section) => Number(section.package_id) === packageId);
+      const packageSections = visibleMenuSections.filter((section) => Number(section.package_id) === packageId);
       if (packageSections.length > 0) {
         const sectionIds = new Set(packageSections.map((section) => Number(section.id)));
-        const packageCategories = rows.menuCategories.filter((category) => sectionIds.has(Number(category.section_id)));
+        const packageCategories = visibleMenuCategories.filter((category) => sectionIds.has(Number(category.section_id)));
         const categoryIds = new Set(packageCategories.map((category) => Number(category.id)));
-        const packageItems = rows.menuItems.filter(
+        const packageItems = visibleMenuItems.filter(
           (item) => Boolean(Number(item.is_available ?? 1)) && categoryIds.has(Number(item.category_id)),
         );
         pkg.menu_sections = packageSections.map((section) => {
@@ -571,12 +641,12 @@ export function buildSnapshot(rows: PublicContentRows): PublicContentSnapshot {
       return pkg;
     }),
     cateringMenu: {
-      features: rows.cateringFeatures.map(mapCateringName),
-      bannerFeatures: rows.bannerFeatures.map(mapCateringName),
-      guestPricing: rows.guestPricing.map(mapGuestPricing),
-      sections: rows.menuSections.map(mapMenuSection),
-      categories: rows.menuCategories.map(mapMenuCategory),
-      items: rows.menuItems.map(mapMenuItem),
+      features: visibleCateringFeatures.map(mapCateringName),
+      bannerFeatures: visibleBannerFeatures.map(mapCateringName),
+      guestPricing: visibleGuestPricing.map(mapGuestPricing),
+      sections: visibleMenuSections.map(mapMenuSection),
+      categories: visibleMenuCategories.map(mapMenuCategory),
+      items: visibleMenuItems.map(mapMenuItem),
     },
     galleryCategories,
     galleryItems: rows.galleryItems.map((row) =>
@@ -681,22 +751,22 @@ export function validateSnapshotData(snapshot: PublicContentSnapshot): void {
   const menu = snapshot.cateringMenu;
   for (const feature of menu.features) {
     if (!cateringPackageIds.has(feature.package_id)) {
-      problems.push(`catering_features: "${feature.name}" references a hidden/missing package`);
+      problems.push(`catering_features: "${feature.name}" references a missing package`);
     }
   }
   for (const feature of menu.bannerFeatures) {
     if (!cateringPackageIds.has(feature.package_id)) {
-      problems.push(`banner_features: "${feature.name}" references a hidden/missing package`);
+      problems.push(`banner_features: "${feature.name}" references a missing package`);
     }
   }
   for (const tier of menu.guestPricing) {
     if (!cateringPackageIds.has(tier.package_id)) {
-      problems.push(`guest_pricing: tier ${tier.id} references a hidden/missing package`);
+      problems.push(`guest_pricing: tier ${tier.id} references a missing package`);
     }
   }
   for (const section of menu.sections) {
     if (!cateringPackageIds.has(section.package_id)) {
-      problems.push(`menu_sections: "${section.title}" references a hidden/missing package`);
+      problems.push(`menu_sections: "${section.title}" references a missing package`);
     }
   }
   const menuSectionIds = new Set(menu.sections.map((section) => section.id));

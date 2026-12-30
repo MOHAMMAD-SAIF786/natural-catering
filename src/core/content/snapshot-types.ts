@@ -109,6 +109,7 @@ export interface PublicContentRows {
   furnitureCategories: ContentRow[];
   furnitureItems: ContentRow[];
   cateringPackages: ContentRow[];
+  cateringPackageRegistry?: ContentRow[];
   cateringFeatures: ContentRow[];
   bannerFeatures: ContentRow[];
   guestPricing: ContentRow[];
