@@ -1,0 +1,368 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import VideoPreviewCard from '../../../components/VideoPreviewCard.astro';
+import Icon from '../../../components/Icon.astro';
+import { imageUrl } from '../../../core/http';
+import { heroImage as buildPackageImage, heroImage as buildHeroImage, responsiveImage } from '../../../core/media';
+import { site } from '../../../core/config';
+import type { HomeData } from '../service';
+import { getHomepageContent, getPageContent, getVideoPreviews } from '../../../core/content/service';
+import { formatCataloguePrice } from '../../bookings/pricing-core';
+import '../../catering/catering.css';
+
+interface Props {
+  data: HomeData;
+}
+
+const { data } = Astro.props;
+const { heroImage, cateringData, galleryCategories, galleryItems, stats } = data;
+
+const [pageContent, homepageContent, featuredVideos, cateringPageContent] = await Promise.all([
+  getPageContent('home'),
+  getHomepageContent(heroImage ?? undefined),
+  getVideoPreviews({ onlyPublished: true, limit: 4 }),
+  getPageContent('catering'),
+]);
+
+const primaryVideo = featuredVideos.find((v) => v.aspect_ratio === '16:9') || featuredVideos[0];
+const reelVideos = featuredVideos.filter((v) => v.id !== primaryVideo?.id);
+const hasMixedAspectRatios = primaryVideo && reelVideos.length > 0 && reelVideos.some((v) => v.aspect_ratio === '9:16');
+
+const heroHeading = pageContent.title || homepageContent.heroHeading;
+const heroSubtitle = pageContent.subtitle || homepageContent.heroSubtitle;
+const heroImg = (pageContent.banner_enabled && pageContent.banner_image_url) ? pageContent.banner_image_url : homepageContent.heroImage;
+const heroImageData = buildHeroImage(heroImg);
+const heroBadge = pageContent.content_json?.badge || 'Ranchi · Catering & events';
+const primaryCta = pageContent.content_json?.primaryCta || homepageContent.primaryCta;
+const secondaryCta = pageContent.content_json?.secondaryCta || homepageContent.secondaryCta;
+
+const steps = homepageContent.steps.map((s) => [s.stepNumber, s.title, s.description]);
+const cateringHeroTitle = cateringPageContent.title || cateringData.settings.hero_title;
+const cateringHeroSubtitle = cateringPageContent.subtitle || cateringData.settings.hero_subtitle;
+const cateringHeroBadge = cateringPageContent.content_json?.badge || cateringData.settings.hero_badge;
+---
+
+<BaseLayout
+  title={pageContent.seo_title || "Natural Catering & Events | Catering, Wedding & Event Services in Ranchi"}
+  description={pageContent.seo_description || "Wedding catering, mandap and stage design, décor and complete event planning in Ranchi. Build your requirements and request a quotation from Natural Catering & Events."}
+>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href={heroImageData.src}
+    imagesrcset={heroImageData.srcset}
+    imagesizes={heroImageData.sizes}
+    fetchpriority="high"
+  />
+  <section class="hero wedding-hero">
+    {heroImg && <img class="hero-media" src={heroImageData.src} srcset={heroImageData.srcset} sizes={heroImageData.sizes} width="1600" height="900" alt="" fetchpriority="high" decoding="async" />}
+    <div class="container hero-inner">
+      <span class="eyebrow" style="color:var(--gold-bright);">{heroBadge}</span>
+      <h1>{heroHeading}</h1>
+      <p>{heroSubtitle}</p>
+      <div class="hero-actions">
+        <a href={primaryCta.url} class="btn btn-gold btn-lg">
+          {primaryCta.label} <Icon name="arrow-right" size={16} />
+        </a>
+        <a href={secondaryCta.url} class="btn btn-secondary btn-lg">{secondaryCta.label}</a>
+      </div>
+      {homepageContent.sectionsVisibility.stats && (
+        <div class="hero-meta">
+          <div><strong>{stats.mandaps}</strong><span>Mandap designs</span></div>
+          <div><strong>{stats.stages}</strong><span>Stage concepts</span></div>
+          <div><strong>{stats.equipment}</strong><span>Equipment items</span></div>
+          <div><strong>{stats.gallery}</strong><span>Portfolio moments</span></div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {homepageContent.promotionalBanner?.enabled && (
+    <section class="promotional-banner" style="background:var(--burgundy-deep, #460511);color:#fff;padding:16px 0;">
+      <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="background:var(--gold-bright, #d4af37);color:#460511;font-weight:700;font-size:11px;padding:3px 8px;border-radius:4px;text-transform:uppercase;">{homepageContent.promotionalBanner.badge}</span>
+          <strong>{homepageContent.promotionalBanner.headline}</strong>
+          {homepageContent.promotionalBanner.description && <span style="opacity:0.85;font-size:14px;">{homepageContent.promotionalBanner.description}</span>}
+        </div>
+        <a href={homepageContent.promotionalBanner.ctaUrl} class="btn btn-gold btn-sm">{homepageContent.promotionalBanner.ctaLabel}</a>
+      </div>
+    </section>
+  )}
+
+  <section class="section-sm section-warm" aria-labelledby="home-catering-heading">
+    <div class="container">
+      <div class="section-head">
+        {cateringHeroBadge && <span class="eyebrow">{cateringHeroBadge}</span>}
+        <h2 id="home-catering-heading">{cateringHeroTitle}</h2>
+        <p>{cateringHeroSubtitle}</p>
+      </div>
+      <div class="package-rows">
+        {cateringData.packages.map((pkg, index) => {
+          const packageImage = buildPackageImage(pkg.image);
+          return (
+            <article class:list={['package-row', { 'image-right': index % 2 === 1 }]}>
+              <a class="package-row-media" href={`/catering/${pkg.slug}`} aria-label={`View ${pkg.name}`}>
+                {pkg.image ? (
+                  <img
+                    src={packageImage.src}
+                    srcset={packageImage.srcset}
+                    sizes={packageImage.sizes}
+                    width="800"
+                    height="600"
+                    alt={pkg.image_alt || pkg.name}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                ) : (
+                  <div class="catalogue-media-fallback"><Icon name="utensils" size={38} /></div>
+                )}
+                <span class="package-row-scrim"></span>
+                <span class="package-row-badge badge">{pkg.badge || pkg.category || 'Catering'}</span>
+                <span class="package-row-number">{String(index + 1).padStart(2, '0')}</span>
+              </a>
+
+              <div class="package-row-body">
+                <div class="package-row-head">
+                  <div class="package-row-title">
+                    <h3><a href={`/catering/${pkg.slug}`}>{pkg.name}</a></h3>
+                    <p class="room-description">{pkg.description}</p>
+                  </div>
+                  <div class="package-row-price">
+                    <span class="price">{formatCataloguePrice(pkg.price_paise)}</span>
+                    {pkg.price_paise > 0 && <span class="price-unit">per plate</span>}
+                  </div>
+                </div>
+
+                {pkg.full_description && <p>{pkg.full_description}</p>}
+
+                {pkg.features.length > 0 && (
+                  <div class="package-row-includes">
+                    <span class="package-row-includes-label">Package highlights</span>
+                    <ul class="feature-list">
+                      {pkg.features.map((feature) => (
+                        <li><Icon name="check-circle" size={15} /> {feature}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div class="package-row-foot">
+                  <a href={`/catering/${pkg.slug}`} class="btn btn-primary">
+                    Explore menu <Icon name="arrow-right" size={15} />
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  {homepageContent.sectionsVisibility.gallery && (
+    <section class="section section-warm" aria-labelledby="home-gallery">
+      <div class="container">
+        <div class="section-head split-head">
+          <div>
+            <span class="eyebrow">Photography &amp; gallery</span>
+            <h2 id="home-gallery">A closer look at the details.</h2>
+            <p>Mandap carvings, stage florals, furniture settings and real celebrations in and around Ranchi.</p>
+          </div>
+          <a href="/gallery" class="btn btn-secondary">Open full gallery <Icon name="arrow-right" size={15} /></a>
+        </div>
+
+        <div class="home-gallery-filters" data-home-gallery-filters aria-label="Filter gallery by category">
+          <button type="button" class="filter-btn active" data-home-gallery-filter="all">All photographs</button>
+          {galleryCategories.map((category) => (
+            <button type="button" class="filter-btn" data-home-gallery-filter={String(category.id)}>{category.name}</button>
+          ))}
+        </div>
+
+        <div class="gallery-grid home-gallery-grid">
+          {galleryItems.map((item, index) => {
+            const tileImage = responsiveImage(item.image, {
+              widths: [320, 480, 640],
+              sizes: '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 320px',
+            });
+            return (
+              <button
+                type="button"
+                class="gallery-tile"
+                data-home-gallery-item
+                data-home-gallery-category={String(galleryCategories.find((category) => category.slug === item.categorySlug)?.id ?? '')}
+                data-lightbox
+                data-src={imageUrl(item.image)}
+                data-caption={item.title}
+                aria-label={`View ${item.title} (${item.category}) in full resolution`}
+              >
+                <div class="media-with-skeleton gallery-tile-media">
+                  <div
+                    class="skeleton-placeholder skeleton-shimmer"
+                    role="status"
+                    aria-busy="true"
+                    aria-label={`Loading ${item.title}`}
+                  ></div>
+                  <img
+                    src={tileImage.src}
+                    srcset={tileImage.srcset}
+                    sizes={tileImage.sizes}
+                    width="400"
+                    height="300"
+                    alt={item.title}
+                    loading={index < 2 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                  <div class="skeleton-error-fallback" role="alert">
+                    <Icon name="image" size={24} />
+                    <span>Photo unavailable</span>
+                  </div>
+                </div>
+                <span class="gallery-overlay">
+                  <span>{item.title}</span>
+                  <small>{item.category}</small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {featuredVideos.length > 0 && (
+    <section class="section section-cinema" aria-labelledby="home-videos-heading">
+      <div class="container">
+        <div class="cinema-head">
+          <div>
+            <span class="eyebrow eyebrow-gold">
+              <Icon name="play" size={12} /> Motion &amp; Highlights
+            </span>
+            <h2 id="home-videos-heading">Celebrations in Motion</h2>
+            <p>
+              Experience the scale, floral artistry, and authentic celebration energy of Ranchi weddings
+              through high-definition walk-throughs, YouTube Shorts, and Instagram Reels.
+            </p>
+          </div>
+          <a href="/gallery#videosSection" class="cinema-btn-outline">
+            <span>Explore All Videos</span>
+            <Icon name="arrow-right" size={14} />
+          </a>
+        </div>
+
+        {hasMixedAspectRatios ? (
+          <div class="cinema-studio-layout">
+            <div class="cinema-featured">
+              <VideoPreviewCard video={primaryVideo} variant="cinema" eagerThumbnail={true} />
+            </div>
+
+            <div class="cinema-reel-strip">
+              <div class="reels-header">
+                <div class="reels-title-wrap">
+                  <Icon name="film" size={15} />
+                  <h3>Shorts &amp; Reels</h3>
+                </div>
+                <span class="reels-badge">{reelVideos.length} Moments</span>
+              </div>
+              <div class="cinema-reel-row">
+                {reelVideos.map((video) => (
+                  <div class="cinema-reel-item">
+                    <VideoPreviewCard video={video} variant="cinema" />
+                  </div>
+                ))}
+                <a class="cinema-all-tile" href="/gallery#videosSection">
+                  <span class="cinema-all-eyebrow">Full collection</span>
+                  <strong>Explore every walkthrough, short and reel.</strong>
+                  <span class="cinema-all-cta">
+                    <span>View gallery</span>
+                    <Icon name="arrow-right" size={16} />
+                  </span>
+                </a>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div class="cinema-grid-balanced">
+            {featuredVideos.map((video, idx) => (
+              <VideoPreviewCard video={video} eagerThumbnail={idx === 0} variant="cinema" />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section class="section section-dark" aria-labelledby="home-process">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow" style="color:var(--gold-bright);">How it works</span>
+        <h2 id="home-process">Five steps, one clear quotation.</h2>
+        <p>
+          Submitting your requirements sends an enquiry — it is not an automatic confirmation. Our
+          team reviews every detail before responding.
+        </p>
+      </div>
+      <div class="process-grid process-grid-5 process-timeline">
+        {steps.map(([index, title, description], position) => {
+          const stepNumber = String(index || position + 1).padStart(2, '0');
+          return (
+            <div class="process-step">
+              <span class="process-step-num" aria-hidden="true">{stepNumber}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </div>
+          );
+        })}
+      </div>
+      <div class="process-notice">
+        <Icon name="info" size={17} />
+        <span>
+          An enquiry does not block your date or reserve equipment. Availability is confirmed only
+          after Natural Catering & Events issues a written quotation and you accept it.
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="requirements-cta">
+        <div>
+          <span class="eyebrow" style="color:var(--gold-bright);">One complete brief</span>
+          <h2>Build Your Event Requirements</h2>
+          <p>
+            Combine your mandap, stage, furniture, equipment, accommodation and styling preferences
+            in one guided form. It takes a few minutes and gives our team everything needed to quote.
+          </p>
+          <div class="cta-contact-line">
+            <span><Icon name="phone" size={15} /> {site.phone}</span>
+            <span><Icon name="pin" size={15} /> Upper Chutia, Ranchi</span>
+          </div>
+        </div>
+        <div class="requirements-cta-actions">
+          <a href="/plan" class="btn btn-gold btn-lg">Plan Your Event <Icon name="arrow-right" size={16} /></a>
+          <a href="/contact" class="btn btn-secondary btn-lg">Ask a question</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { setupProgressiveMedia } from '../../../client/image-loader';
+
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-home-gallery-filter]'));
+    const galleryItems = Array.from(document.querySelectorAll<HTMLElement>('[data-home-gallery-item]'));
+
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.homeGalleryFilter ?? 'all';
+        filterButtons.forEach((entry) => entry.classList.toggle('active', entry === button));
+        galleryItems.forEach((item) => {
+          item.hidden = filter !== 'all' && item.dataset.homeGalleryCategory !== filter;
+        });
+        setupProgressiveMedia();
+      });
+    });
+  </script>
+</BaseLayout>

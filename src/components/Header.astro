@@ -1,0 +1,292 @@
+---
+import { site } from '../core/config';
+import { getNav } from '../core/registry';
+import type { MergedSiteSettings } from '../core/content/service';
+import Icon from './Icon.astro';
+
+interface Props {
+  settings?: MergedSiteSettings;
+}
+
+const { settings } = Astro.props;
+const brandName = settings?.name || site.name;
+const logoUrl = settings?.logo || site.logo;
+const phone = settings?.phone || site.phone;
+const phoneHref = `tel:${phone.replace(/\s/g, '')}`;
+
+const auth = Astro.locals.auth ?? { user: null, isAuthenticated: false, isAdmin: false, isEditor: false, isSuperadmin: false, isDeveloper: false };
+const csrf = Astro.locals.csrf ?? '';
+const path = Astro.url.pathname;
+const nav = getNav();
+// Return customers to the Plan form after authentication so the server can
+// render their profile-prefilled contact fields.
+const authNext = path === '/plan' ? `?next=${encodeURIComponent(path)}` : '';
+
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<div class="announcement-bar">
+  <div class="container announcement-inner">
+    <span class="announcement-item">
+      <Icon name="pin" size={13} />
+      Catering &amp; event planning across Ranchi &amp; Jharkhand
+    </span>
+    <span class="announcement-item announcement-mid">
+      {settings?.announcementText || 'Wedding catering, décor & complete event planning — enquiries are quotations, not automatic bookings'}
+    </span>
+    {settings?.contactButtonsEnabled !== false && (
+      <div class="announcement-phone-group">
+        <a class="announcement-item announcement-phone" href="tel:+919798817242">
+          <Icon name="phone" size={13} />
+          +91 97988 17242
+        </a>
+        <a class="announcement-item announcement-phone" href="tel:+919122773406">
+          <Icon name="phone" size={13} />
+          +91 91227 73406
+        </a>
+      </div>
+    )}
+  </div>
+</div>
+
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label={`${brandName} home`}>
+      <img src={logoUrl} alt={brandName} width="42" height="42" />
+      <span class="brand-text">
+        <strong>{brandName}</strong>
+        <span>Catering · Weddings · Events</span>
+      </span>
+    </a>
+
+    <nav
+      class="nav-menu"
+      id="primaryNav"
+      aria-label="Primary navigation"
+      data-primary-nav
+    >
+      <div class="nav-drawer-head">
+        <div class="nav-drawer-brand">
+          <img src={logoUrl} alt="" width="34" height="34" />
+          <div class="nav-drawer-brand-text">
+            <strong>{brandName}</strong>
+            <span>Catering · Weddings · Events</span>
+          </div>
+        </div>
+        <button type="button" class="nav-close-btn" data-nav-close aria-label="Close menu">
+          <Icon name="x" size={18} strokeWidth={2.2} />
+        </button>
+      </div>
+
+      <div class="nav-drawer-links">
+        <a href="/plan" class="nav-drawer-plan-cta">
+          <span class="nav-drawer-plan-icon"><Icon name="calendar" size={18} /></span>
+          <span class="nav-drawer-plan-copy">
+            <strong>Plan your event</strong>
+            <small>Build a blueprint and request a quotation</small>
+          </span>
+          <Icon name="arrow-right" size={16} />
+        </a>
+
+        <span class="nav-group-label">Explore</span>
+        {nav.map((item) => (
+          <a href={item.href} class:list={['nav-link', { active: isActive(item.href) }]}>
+            <span>{item.label}</span>
+            <Icon name="chevron-right" size={14} class="nav-link-arrow" />
+          </a>
+        ))}
+
+        <div class="nav-drawer-group">
+          <span class="nav-group-label">Your account</span>
+          {auth.user ? (
+            <>
+              <a href="/account" class:list={['nav-link', { active: isActive('/account') }]} aria-current={isActive('/account') ? 'page' : undefined}>
+                <span>My account</span>
+                <Icon name="chevron-right" size={14} class="nav-link-arrow" />
+              </a>
+              <a href="/my-bookings" class:list={['nav-link', { active: isActive('/my-bookings') }]} aria-current={isActive('/my-bookings') ? 'page' : undefined}>
+                <span>My bookings</span>
+                <Icon name="chevron-right" size={14} class="nav-link-arrow" />
+              </a>
+            </>
+          ) : (
+            <>
+              <a href={`/login${authNext}`} class:list={['nav-link', { active: isActive('/login') }]}>
+                <span>Customer login</span>
+                <Icon name="chevron-right" size={14} class="nav-link-arrow" />
+              </a>
+              <a href={`/register${authNext}`} class:list={['nav-link', { active: isActive('/register') }]}>
+                <span>Create an account</span>
+                <Icon name="chevron-right" size={14} class="nav-link-arrow" />
+              </a>
+            </>
+          )}
+          <a href="/plan" class="nav-link nav-requirements-btn">
+            <span>Your requirements</span>
+            <span class="requirements-count" data-requirements-count>0</span>
+          </a>
+        </div>
+
+        <div class="nav-drawer-group">
+          <span class="nav-group-label">Reach us</span>
+          <a href="/contact" class:list={['nav-link', { active: isActive('/contact') }]}>
+            <span>Contact &amp; studio visit</span>
+            <Icon name="chevron-right" size={14} class="nav-link-arrow" />
+          </a>
+          <a href={phoneHref} class="nav-link">
+            <span>Call {phone}</span>
+            <Icon name="phone" size={14} class="nav-link-arrow" />
+          </a>
+        </div>
+      </div>
+
+      <div class="nav-drawer-footer">
+        <a href="/plan" class="btn btn-primary btn-block btn-lg">Plan your event</a>
+        <a href={phoneHref} class="nav-drawer-phone">
+          <Icon name="phone" size={15} />
+          <span>Call the Ranchi office · {phone}</span>
+        </a>
+        <a href="/admin/login" class="nav-drawer-staff">
+          <Icon name="shield" size={13} /> Staff console
+        </a>
+      </div>
+    </nav>
+
+    <div class="nav-actions">
+      <a
+        href="/plan"
+        class="requirements-link"
+        aria-label="View your event requirements"
+        title="Your event requirements"
+      >
+        <Icon name="receipt" size={16} />
+        <span class="requirements-count" data-requirements-count>0</span>
+      </a>
+
+      <a href="/plan" class="btn btn-primary btn-sm header-cta">Plan Your Event</a>
+
+      {auth.user ? (
+        <div class="user-menu" data-user-menu>
+          <button type="button" class="user-menu-btn" data-user-toggle aria-expanded="false">
+            <span class="avatar" style="width:26px;height:26px;font-size:10px;">{auth.user.firstName.slice(0, 1).toUpperCase()}</span>
+            <span class="user-menu-btn-name">{auth.user.firstName}</span>
+            <Icon name="chevron-down" size={11} strokeWidth={2} />
+          </button>
+          <div class="user-menu-panel" role="menu" aria-label="User account menu">
+            <!-- User Profile Summary Header -->
+            <div class="user-menu-profile-card">
+              <div class="user-menu-profile-avatar">
+                <span>{auth.user.firstName.slice(0, 1).toUpperCase()}</span>
+              </div>
+              <div class="user-menu-profile-meta">
+                <span class="user-menu-profile-name">{auth.user.firstName}</span>
+                <span class="user-menu-profile-sub">
+                  {auth.user.email || `@${auth.user.username}`}
+                </span>
+                <span class={`user-menu-role-tag ${auth.isAdmin ? 'role-staff' : 'role-client'}`}>
+                  {auth.isAdmin ? 'Staff Administrator' : 'Client Account'}
+                </span>
+              </div>
+            </div>
+
+            <div class="user-menu-section-label">My Account</div>
+
+            <nav class="user-menu-links">
+              <a href="/profile" class="user-menu-item" role="menuitem">
+                <span class="user-menu-item-icon"><Icon name="user" size={15} /></span>
+                <div class="user-menu-item-content">
+                  <span class="user-menu-item-title">My profile</span>
+                  <span class="user-menu-item-desc">Personal details & security</span>
+                </div>
+              </a>
+
+              <a href="/my-bookings" class="user-menu-item" role="menuitem">
+                <span class="user-menu-item-icon"><Icon name="calendar" size={15} /></span>
+                <div class="user-menu-item-content">
+                  <span class="user-menu-item-title">My bookings</span>
+                  <span class="user-menu-item-desc">Reservations & receipts</span>
+                </div>
+              </a>
+
+              <a href="/plan" class="user-menu-item" role="menuitem">
+                <span class="user-menu-item-icon"><Icon name="receipt" size={15} /></span>
+                <div class="user-menu-item-content">
+                  <span class="user-menu-item-title">Event requirements</span>
+                  <span class="user-menu-item-desc">Saved wishlist & drafts</span>
+                </div>
+              </a>
+
+              {auth.isAdmin && (
+                <>
+                  <div class="user-menu-divider" />
+                  <div class="user-menu-section-label">Operations</div>
+
+                  <a href="/admin" class="user-menu-item admin-featured-item" role="menuitem">
+                    <span class="user-menu-item-icon admin-icon"><Icon name="dashboard" size={15} /></span>
+                    <div class="user-menu-item-content">
+                      <span class="user-menu-item-title">
+                        Admin console
+                        <span class="user-menu-badge-staff">Staff</span>
+                      </span>
+                      <span class="user-menu-item-desc">Bookings, content & catalogue</span>
+                    </div>
+                  </a>
+
+                  <a href="/admin/enquiries/scan" class="user-menu-item" role="menuitem">
+                    <span class="user-menu-item-icon"><Icon name="ticket" size={15} /></span>
+                    <div class="user-menu-item-content">
+                      <span class="user-menu-item-title">Scan Enquiry QR</span>
+                      <span class="user-menu-item-desc">Camera & code scanner</span>
+                    </div>
+                  </a>
+                </>
+              )}
+            </nav>
+
+            <div class="user-menu-divider" />
+
+            <!-- Logout action -->
+            <form method="POST" action="/logout" class="user-menu-logout-form">
+              <input type="hidden" name="_csrf" value={csrf} />
+              <button type="submit" class="user-menu-item user-menu-logout-btn" role="menuitem">
+                <span class="user-menu-item-icon logout-icon"><Icon name="logout" size={15} /></span>
+                <div class="user-menu-item-content">
+                  <span class="user-menu-item-title">Log out</span>
+                </div>
+              </button>
+            </form>
+          </div>
+        </div>
+      ) : (
+        <span class="header-auth-links">
+          <a href={`/login${authNext}`} class="header-auth-link">Login</a>
+          <a href={`/register${authNext}`} class="btn btn-secondary btn-sm header-auth-register">Register</a>
+        </span>
+      )}
+
+      <span class="nav-actions-divider" aria-hidden="true"></span>
+      <a
+        href="/admin/login"
+        class="header-staff-link"
+        aria-label="Staff console"
+        title="Staff console"
+      >
+        <Icon name="shield" size={15} />
+      </a>
+
+      <a href="/plan" class="mobile-plan-cta">Plan</a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        data-nav-toggle
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+      >
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
+  </div>
+  <div class="nav-backdrop" data-nav-close aria-hidden="true"></div>
+</header>

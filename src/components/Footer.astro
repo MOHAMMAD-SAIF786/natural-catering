@@ -1,0 +1,171 @@
+---
+import { site } from '../core/config';
+import { getNav } from '../core/registry';
+import type { MergedSiteSettings } from '../core/content/service';
+import Icon from './Icon.astro';
+
+interface Props {
+  settings?: MergedSiteSettings;
+}
+
+const { settings } = Astro.props;
+const brandName = settings?.name || site.name;
+const legalName = settings?.legalName || site.legalName;
+const tagline = settings?.tagline || site.tagline;
+const logoUrl = settings?.logo || site.logo;
+const phone = settings?.phone || site.phone;
+const email = settings?.email || site.email;
+const address = settings?.address || site.address;
+const whatsapp = settings?.whatsapp || site.whatsapp;
+const website = 'https://naturalcatering.in';
+const businessHours = settings?.businessHours || 'Daily, 9:00 AM – 10:00 PM';
+const socialLinks: ReadonlyArray<{ label: string; href: string }> = settings?.social || site.social;
+const mapsUrl = settings?.googleMapsUrl;
+
+const nav = getNav();
+const planLinks = [
+  ['Plan your event', '/plan'],
+  ['Catering packages', '/catering'],
+  ['Wedding mandaps', '/mandaps'],
+  ['Stage designs', '/stages'],
+  ['Furniture & equipment', '/equipment'],
+  ['Photography gallery', '/gallery'],
+];
+const socialIcons: Record<string, string> = {
+  facebook: 'facebook',
+  instagram: 'instagram',
+  youtube: 'youtube',
+  pinterest: 'pinterest',
+};
+
+const year = new Date().getFullYear();
+const phoneHref = `tel:${phone.replace(/\s/g, '')}`;
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-brand-lockup" href="/" aria-label={`${brandName} home`}>
+          <span class="footer-brand-mark">
+            <img src={logoUrl} alt="" width="44" height="44" loading="lazy" decoding="async" />
+          </span>
+          <span class="footer-brand-text">
+            <strong>{brandName}</strong>
+            <small>{tagline}</small>
+          </span>
+        </a>
+        <p class="footer-brand-copy">
+          Catering, wedding planning and complete event support in Ranchi. Share your dates, guest
+          count and menu preferences — we respond with a considered quotation.
+        </p>
+        <div class="footer-social" aria-label="Follow us">
+          {socialLinks.map((social) => {
+            const iconName = socialIcons[social.label.toLowerCase()];
+            const isExternal = social.href.startsWith('http');
+            return (
+              <a
+                class="footer-social-link"
+                href={social.href}
+                aria-label={social.label}
+                title={social.label}
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer' : undefined}
+              >
+                {iconName ? (
+                  <Icon name={iconName} size={17} />
+                ) : (
+                  <span class="footer-social-initials">{social.label.slice(0, 2).toUpperCase()}</span>
+                )}
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
+      <nav class="footer-col" aria-label="Explore">
+        <h2>Explore</h2>
+        <div class="footer-links">
+          {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+        </div>
+      </nav>
+
+      <nav class="footer-col" aria-label="Plan">
+        <h2>Plan</h2>
+        <div class="footer-links">
+          {planLinks.map(([label, href]) => <a href={href}>{label}</a>)}
+        </div>
+      </nav>
+
+      <div class="footer-col footer-reach">
+        <h2>Reach us</h2>
+        <ul class="footer-contact">
+          <li>
+            <span class="footer-contact-icon"><Icon name="pin" size={15} /></span>
+            <span class="footer-contact-copy">
+              <span class="footer-contact-label">Office</span>
+              {mapsUrl ? (
+                <a href={mapsUrl} target="_blank" rel="noopener noreferrer">{address}</a>
+              ) : (
+                <span>{address}</span>
+              )}
+            </span>
+          </li>
+          <li>
+            <span class="footer-contact-icon"><Icon name="phone" size={15} /></span>
+            <span class="footer-contact-copy">
+              <span class="footer-contact-label">Call</span>
+              <a href={phoneHref}>{phone}</a>
+            </span>
+          </li>
+          <li>
+            <span class="footer-contact-icon"><Icon name="mail" size={15} /></span>
+            <span class="footer-contact-copy">
+              <span class="footer-contact-label">Email</span>
+              <a href={`mailto:${email}`}>{email}</a>
+            </span>
+          </li>
+          <li>
+            <span class="footer-contact-icon"><Icon name="external" size={15} /></span>
+            <span class="footer-contact-copy">
+              <span class="footer-contact-label">Website</span>
+              <a href={website} target="_blank" rel="noopener noreferrer">{website.replace(/^https?:\/\//, '')}</a>
+            </span>
+          </li>
+          <li>
+            <span class="footer-contact-icon"><Icon name="clock" size={15} /></span>
+            <span class="footer-contact-copy">
+              <span class="footer-contact-label">Office hours</span>
+              <span>{businessHours}</span>
+            </span>
+          </li>
+        </ul>
+        {settings?.contactButtonsEnabled !== false && (
+          <a
+            class="footer-whatsapp"
+            href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hello ${brandName}, I would like to plan an event in Ranchi.`)}`}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <Icon name="phone" size={14} /> Chat on WhatsApp
+          </a>
+        )}
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span class="footer-copy">{settings?.footerText || `© ${year} ${legalName}. All rights reserved.`}</span>
+      <nav class="footer-policy-links" aria-label="Legal">
+        <a href="/terms">Terms</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/cancellation-refund">Refund &amp; Cancellation</a>
+        <a href="/payment-policy">Payment Policy</a>
+        <a href="/grievance">Grievance Officer</a>
+      </nav>
+      <a class="footer-back-top" href="#top">
+        <span>Back to top</span>
+        <Icon name="arrow-right" size={13} />
+      </a>
+    </div>
+  </div>
+</footer>

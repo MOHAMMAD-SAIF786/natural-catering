@@ -1,0 +1,108 @@
+---
+import Icon from './Icon.astro';
+import { responsiveImage } from '../core/media';
+import { formatCataloguePrice } from '../modules/bookings/pricing-core';
+
+interface Props {
+  item: {
+    id: number;
+    name: string;
+    slug: string;
+    description: string;
+    image: string | null;
+    image_alt?: string;
+    price_paise?: number;
+    unit: string;
+    specifications: string;
+    min_quantity: number;
+    default_quantity: number;
+    category: string;
+    category_slug: string;
+    category_icon: string;
+  };
+}
+
+const { item } = Astro.props;
+const image = responsiveImage(item.image, {
+  widths: [320, 480],
+  sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px',
+});
+const specs = item.specifications
+  .split('·')
+  .map((spec) => spec.trim())
+  .filter(Boolean)
+  .slice(0, 3);
+---
+
+<article class="equipment-card" data-equipment-card>
+  <div class="equipment-media">
+    {item.image ? (
+      <div class="media-with-skeleton" style="width: 100%; height: 100%;">
+        <div class="skeleton-placeholder skeleton-shimmer" role="status" aria-busy="true" aria-label="Loading image..."></div>
+        <img src={image.src} srcset={image.srcset} sizes={image.sizes} width="480" height="360" alt={item.image_alt || item.name} loading="lazy" decoding="async" />
+        <div class="skeleton-error-fallback" role="alert">
+          <Icon name="image" size={24} />
+          <span>Image preview unavailable</span>
+        </div>
+      </div>
+    ) : (
+      <div class="equipment-icon-fallback">
+        <Icon name={item.category_icon} size={34} />
+      </div>
+    )}
+    <span class="equipment-category-tag">{item.category}</span>
+  </div>
+
+  <div class="equipment-body">
+    <h3>{item.name}</h3>
+    <p>{item.description}</p>
+
+    {specs.length > 0 && (
+      <ul class="equipment-specs">
+        {specs.map((spec) => <li><Icon name="check" size={12} /> {spec}</li>)}
+      </ul>
+    )}
+
+    <div style="font-weight:700;color:var(--gold-ink);font-size:13px;margin:8px 0;">{formatCataloguePrice(item.price_paise ?? 0)} <span style="font-weight:400;color:var(--muted);">· {item.unit}</span></div>
+
+    <div class="equipment-footer">
+      <a href={`/equipment/${item.slug}`} class="text-link" style="margin-bottom:8px;display:inline-block;">View details →</a>
+      <div class="equipment-qty-row">
+        <label for={`equipment-qty-${item.id}`}>Quantity</label>
+        <div class="qty">
+          <button type="button" data-qty-step="-1" aria-label={`Reduce ${item.name} quantity`}>−</button>
+          <input
+            id={`equipment-qty-${item.id}`}
+            type="number"
+            min={item.min_quantity}
+            step="1"
+            value={item.default_quantity}
+            inputmode="numeric"
+            data-equipment-qty
+            aria-label={`${item.name} quantity in ${item.unit}s`}
+          />
+          <button type="button" data-qty-step="1" aria-label={`Increase ${item.name} quantity`}>+</button>
+        </div>
+        <span>{item.unit}</span>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary btn-sm btn-block"
+        data-add-equipment
+        data-id={item.id}
+        data-slug={item.slug}
+        data-name={item.name}
+        data-category={item.category}
+        data-category-slug={item.category_slug}
+        data-unit={item.unit}
+        data-specifications={item.specifications}
+        data-image={item.image ?? ''}
+        data-min={item.min_quantity}
+        aria-pressed="false"
+      >
+        Add to Requirements
+      </button>
+    </div>
+  </div>
+</article>

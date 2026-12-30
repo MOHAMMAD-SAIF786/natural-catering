@@ -1,0 +1,529 @@
+/* ---------------------------------------------------------------
+   Video showcase filters (also styled by styles/wedding.css).
+   Left untouched so the catalogue pages keep their pill language.
+   --------------------------------------------------------------- */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: all 0.16s var(--ease);
+}
+
+.filter-btn:hover {
+  border-color: var(--brand-maroon);
+  color: var(--brand-maroon);
+  background: var(--canvas-warm);
+}
+
+.filter-btn.active {
+  background: var(--brand-maroon);
+  border-color: var(--brand-maroon);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(114, 18, 36, 0.22);
+}
+
+.filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--muted);
+  transition: all 0.16s var(--ease);
+}
+
+.filter-btn.active .filter-count {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------
+   The collection — contact-sheet language.
+   One control band (typographic rail + page meta) introducing an
+   even grid of bare plates. No chip row, no toolbar slab, no card
+   chrome: the photographs are the only framed objects.
+   --------------------------------------------------------------- */
+.collection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.collection-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 26px;
+}
+
+.rail-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color 0.16s var(--ease);
+}
+
+/* Active marker sits on the rule line, not around the word, so the
+   rail reads as a table of contents instead of a row of buttons. */
+.rail-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  height: 2px;
+  background: var(--gold-deep);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s var(--ease), background 0.22s var(--ease);
+}
+
+.rail-link:hover {
+  color: var(--brand-maroon);
+}
+
+.rail-link:hover::after {
+  transform: scaleX(1);
+  background: var(--line-strong);
+}
+
+.rail-link.is-active {
+  color: var(--brand-maroon);
+}
+
+.rail-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.rail-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  transition: color 0.16s var(--ease);
+}
+
+.rail-link.is-active .rail-count {
+  color: var(--gold-deep);
+}
+
+.collection-meta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.collection-range {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.collection-range strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.page-size-select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 34px;
+  padding: 0 22px 0 6px;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background-color: transparent;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%),
+    linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+  background-position: calc(100% - 10px) 53%, calc(100% - 5px) 53%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.16s var(--ease);
+}
+
+.page-size-select:hover {
+  border-color: var(--ink-2);
+}
+
+.page-size-select:focus-visible {
+  outline: 2px solid var(--brand-maroon-light);
+  outline-offset: 3px;
+  border-color: var(--brand-maroon);
+}
+
+/* Plates ------------------------------------------------------- */
+.plate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 30px 24px;
+  margin-top: 48px;
+}
+
+.plate {
+  position: relative;
+  cursor: pointer;
+  outline-offset: 5px;
+}
+
+.plate-media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+}
+
+/* Higher specificity than the skeleton sheet so the zoom keeps its
+   easing while the load fade is preserved. */
+.plate .plate-media img {
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease-in-out;
+}
+
+.plate:hover .plate-media img,
+.plate:focus-visible .plate-media img {
+  transform: scale(1.05);
+}
+
+.plate-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(180deg, rgba(26, 10, 14, 0) 45%, rgba(26, 10, 14, 0.62) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease);
+}
+
+.plate:hover .plate-media::after,
+.plate:focus-visible .plate-media::after {
+  opacity: 1;
+}
+
+.plate-action {
+  position: absolute;
+  z-index: 4;
+  left: 14px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.24s var(--ease), transform 0.24s var(--ease);
+}
+
+.plate:hover .plate-action,
+.plate:focus-visible .plate-action {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Persistent, quiet affordance: every plate reads as openable even
+   without a pointer, and without a row of overlay chrome. */
+.plate-expand {
+  position: absolute;
+  z-index: 4;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(26, 10, 14, 0.52);
+  color: #fff;
+  opacity: 0.6;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+  transition: opacity 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.plate:hover .plate-expand,
+.plate:focus-visible .plate-expand {
+  opacity: 1;
+  background: rgba(26, 10, 14, 0.78);
+}
+
+.plate-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+}
+
+.plate-category {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.plate-title {
+  margin: 0;
+  min-height: 2.56em;
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--ink);
+  transition: color 0.18s var(--ease);
+}
+
+.plate:hover .plate-title,
+.plate:focus-visible .plate-title {
+  color: var(--brand-maroon);
+}
+
+/* Pager -------------------------------------------------------- */
+.gallery-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 52px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.pager-range {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pager-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.pager-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color 0.16s var(--ease);
+}
+
+.pager-step:hover {
+  color: var(--brand-maroon);
+}
+
+.pager-step.is-disabled {
+  color: var(--muted);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.pager-numbers {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pager-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  border-radius: var(--r-xs);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease);
+}
+
+.pager-number:hover {
+  background: var(--surface-2);
+  color: var(--brand-maroon);
+}
+
+.pager-number[aria-current='page'] {
+  background: var(--brand-maroon);
+  color: #fff;
+}
+
+.pager-gap {
+  min-width: 22px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Empty state -------------------------------------------------- */
+.gallery-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 72px 24px;
+  margin-top: 34px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+}
+
+.gallery-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--gold-deep);
+}
+
+.gallery-empty h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.gallery-empty p {
+  max-width: 46ch;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* Responsive --------------------------------------------------- */
+@media (max-width: 900px) {
+  .plate-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 26px 16px;
+  }
+
+  .collection-rail {
+    gap: 0 20px;
+  }
+
+  .gallery-pager {
+    margin-top: 40px;
+  }
+}
+
+@media (max-width: 560px) {
+  .plate-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
+  }
+
+  .collection-rail {
+    gap: 0 18px;
+  }
+
+  .rail-link {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .gallery-empty {
+    padding: 56px 20px;
+  }
+
+  .pager-controls {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate .plate-media img {
+    transition: opacity 0.2s ease;
+  }
+
+  .plate:hover .plate-media img,
+  .plate:focus-visible .plate-media img {
+    transform: none;
+  }
+
+  .rail-link::after,
+  .plate-media::after,
+  .plate-action {
+    transition: none;
+  }
+}

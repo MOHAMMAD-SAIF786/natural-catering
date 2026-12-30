@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { heroImage } from '../../../core/media';
+import type { loadCateringPage } from '../service';
+import { getPageContent } from '../../../core/content/service';
+import CateringCatalogueSections from '../components/CateringCatalogueSections.astro';
+import '../catering.css';
+
+interface Props {
+  data: Awaited<ReturnType<typeof loadCateringPage>>;
+}
+
+const { data } = Astro.props;
+const { settings, mandaps, stages, equipment, cateringCollection } = data;
+const pageContent = await getPageContent('catering');
+
+const heroTitle = pageContent.title || settings.hero_title;
+const heroSubtitle = pageContent.subtitle || settings.hero_subtitle;
+const heroBadge = pageContent.content_json?.badge || settings.hero_badge;
+const heroBanner = pageContent.banner_image_url || settings.hero_image;
+const heroBannerImage = heroImage(heroBanner);
+const showBanner = pageContent.banner_enabled !== false && Boolean(heroBanner);
+---
+
+<BaseLayout
+  title={pageContent.seo_title || "Catering Packages | Natural Catering & Events"}
+  description={pageContent.seo_description || heroSubtitle}
+>
+  <section class:list={['page-hero', { 'with-image': showBanner }]}>
+    {showBanner && <img class="page-hero-media" src={heroBannerImage.src} srcset={heroBannerImage.srcset} sizes={heroBannerImage.sizes} width="1600" height="900" alt="" fetchpriority="high" decoding="async" />}
+    <div class="container">
+      {heroBadge && <span class="eyebrow">{heroBadge}</span>}
+      <h1>{heroTitle}</h1>
+      <p>{heroSubtitle}</p>
+    </div>
+  </section>
+
+  <CateringCatalogueSections
+    mandaps={mandaps}
+    stages={stages}
+    equipment={equipment}
+    cateringCollection={cateringCollection}
+  />
+</BaseLayout>

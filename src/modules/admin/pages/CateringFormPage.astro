@@ -1,0 +1,471 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import ImageUploadDropzone from '../../../components/admin/ImageUploadDropzone.astro';
+
+interface Section {
+  id: number;
+  title: string;
+  max_selection: number;
+  items: Array<{ id: number; name: string; is_available: number }>;
+}
+
+interface Props {
+  packageData: Record<string, unknown> | null;
+  features: Array<{ id: number; name: string }>;
+  bannerFeatures: Array<{ id: number; name: string }>;
+  pricing: Array<{ id: number; guest_count: number; price_per_plate_paise: number }>;
+  sections: Section[];
+  images: Array<{ id: number; image_url: string; alt_text: string; sort_order: number }>;
+  id: number | null;
+  nextOrder?: number;
+}
+
+const { packageData, features, bannerFeatures, pricing, sections, images, id, nextOrder = 1 } = Astro.props;
+const csrf = Astro.locals.csrf;
+
+const value = (key: string, fallback = '') => String(packageData?.[key] ?? fallback);
+const isActive = packageData ? Boolean(Number(packageData.is_active)) : true;
+const onHome = packageData ? Boolean(Number(packageData.show_on_home)) : true;
+const priceRupees = packageData ? (Number(packageData.price_paise) / 100).toString() : '';
+const action = id ? `/admin/catering/${id}` : '/admin/catering/new';
+---
+
+<AdminLayout title={id ? `Edit ${value('name', 'package')}` : 'Add a catering package'}>
+  <div class="admin-toolbar">
+    <a href="/admin/catering" class="btn btn-secondary btn-sm">← All packages</a>
+  </div>
+
+  <div class="admin-grid-2">
+    <form method="POST" action={action} class="admin-panel" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value={csrf} />
+      <input type="hidden" name="action" value="save" />
+      <div class="admin-panel-head"><div><h2>Package details</h2></div></div>
+      <div class="admin-panel-body">
+        <div class="admin-form-grid">
+          <div class="field">
+            <label for="name">Package name *</label>
+            <input class="input" id="name" name="name" required value={value('name')} placeholder="Royal Shahi Feast" />
+          </div>
+          <div class="field">
+            <label for="slug">URL slug</label>
+            <input class="input" id="slug" name="slug" value={value('slug')} placeholder="royal-shahi-feast" />
+            <span class="hint">Changes the public package URL. Existing links use the saved slug.</span>
+          </div>
+          <div class="admin-form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="field">
+              <label for="price">Base price per plate (₹) *</label>
+              <input class="input" id="price" name="price" required value={priceRupees} placeholder="1850" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="badge">Badge</label>
+              <input class="input" id="badge" name="badge" value={value('badge')} placeholder="Signature" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="description">Short description</label>
+            <textarea class="textarea" id="description" name="description" rows="3">{value('description')}</textarea>
+          </div>
+          <div class="field">
+            <label for="full_description">Full description</label>
+            <textarea class="textarea" id="full_description" name="full_description" rows="4">{value('full_description')}</textarea>
+          </div>
+          <div class="admin-form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="field">
+              <label for="category">Package category</label>
+              <input class="input" id="category" name="category" value={value('category', 'Signature')} placeholder="Signature" />
+            </div>
+            <div class="field">
+              <label for="image_alt">Primary image alt text</label>
+              <input class="input" id="image_alt" name="image_alt" value={value('image_alt')} placeholder="Describe the package image" />
+            </div>
+            <div class="field">
+              <label for="sort_order">Display order</label>
+              <input class="input" id="sort_order" name="sort_order" type="number" value={packageData ? Number(packageData.sort_order ?? 0) : nextOrder} />
+            </div>
+          </div>
+          <ImageUploadDropzone
+            name="image"
+            id="image"
+            label="Package image"
+            currentImage={value('image') || null}
+            fallbackName="image_path"
+            hint="Upload replaces the current image."
+            aspectHeight="140px"
+          />
+          <div style="display:flex;gap:18px;flex-wrap:wrap;">
+            <label class="switch"><input type="checkbox" name="is_active" checked={isActive} /> Published</label>
+            <label class="switch"><input type="checkbox" name="show_on_home" checked={onHome} /> Show on homepage</label>
+          </div>
+          <button type="submit" class="btn btn-primary">{id ? 'Save package' : 'Create package'}</button>
+        </div>
+      </div>
+    </form>
+
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      {id ? (
+        <>
+          <div class="admin-panel">
+            <div class="admin-panel-head"><div><h2>Guest pricing tiers</h2><p>Exact plate counts get their own rate.</p></div></div>
+            <div class="admin-panel-body">
+              {pricing.length === 0 ? (
+                <p class="text-sm text-muted mb-4">No tiers yet — the base price is used for every guest count.</p>
+              ) : (
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+                  {pricing.map((tier) => (
+                    <div class="flex-between" style="gap:10px;align-items:flex-end;">
+                      <form method="POST" action={action} class="admin-inline-form" style="flex:1;align-items:flex-end;">
+                        <input type="hidden" name="_csrf" value={csrf} />
+                        <input type="hidden" name="action" value="update_pricing" />
+                        <input type="hidden" name="pricing_id" value={tier.id} />
+                        <div class="field">
+                          <label for={`tier-guests-${tier.id}`}>Guests</label>
+                          <input class="input" id={`tier-guests-${tier.id}`} name="guest_count" type="number" min="1" value={tier.guest_count} required />
+                        </div>
+                        <div class="field">
+                          <label for={`tier-price-${tier.id}`}>₹ per plate</label>
+                          <input class="input" id={`tier-price-${tier.id}`} name="price_per_plate" value={(tier.price_per_plate_paise / 100).toString()} inputmode="decimal" required />
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-xs">Save tier</button>
+                      </form>
+                      <form method="POST" action={action}>
+                        <input type="hidden" name="_csrf" value={csrf} />
+                        <input type="hidden" name="action" value="delete_pricing" />
+                        <input type="hidden" name="pricing_id" value={tier.id} />
+                        <button type="submit" class="icon-btn danger" aria-label="Delete tier">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                        </button>
+                      </form>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <form method="POST" action={action} class="admin-inline-form">
+                <input type="hidden" name="_csrf" value={csrf} />
+                <input type="hidden" name="action" value="add_pricing" />
+                <div class="field">
+                  <label for="guest_count">Guests</label>
+                  <input class="input" id="guest_count" name="guest_count" type="number" min="1" placeholder="250" required />
+                </div>
+                <div class="field">
+                  <label for="price_per_plate">₹ per plate</label>
+                  <input class="input" id="price_per_plate" name="price_per_plate" placeholder="1750" required />
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Add tier</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="admin-panel-head"><div><h2>Additional images</h2><p>Gallery images shown with this package.</p></div></div>
+            <div class="admin-panel-body">
+              {images.length === 0 ? (
+                <p class="text-sm text-muted mb-4">No additional images yet.</p>
+              ) : (
+                <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+                  {images.map((image) => (
+                    <div class="flex-between" style="gap:12px;align-items:flex-start;">
+                      <img src={image.image_url} alt={image.alt_text || ''} width="72" height="54" style="object-fit:cover;border-radius:6px;border:1px solid var(--line);" />
+                      <form method="POST" action={action} style="display:flex;gap:6px;align-items:center;flex:1;">
+                        <input type="hidden" name="_csrf" value={csrf} />
+                        <input type="hidden" name="action" value="update_image_alt" />
+                        <input type="hidden" name="image_id" value={image.id} />
+                        <input class="input" name="alt_text" value={image.alt_text} placeholder="Alt text" aria-label="Image alt text" />
+                        <button type="submit" class="btn btn-secondary btn-xs">Save alt</button>
+                      </form>
+                      <form method="POST" action={action}>
+                        <input type="hidden" name="_csrf" value={csrf} />
+                        <input type="hidden" name="action" value="move_image_up" />
+                        <input type="hidden" name="image_id" value={image.id} />
+                        <button type="submit" class="btn btn-secondary btn-xs" aria-label="Move image up">↑</button>
+                      </form>
+                      <form method="POST" action={action}>
+                        <input type="hidden" name="_csrf" value={csrf} />
+                        <input type="hidden" name="action" value="move_image_down" />
+                        <input type="hidden" name="image_id" value={image.id} />
+                        <button type="submit" class="btn btn-secondary btn-xs" aria-label="Move image down">↓</button>
+                      </form>
+                      <form method="POST" action={action}>
+                        <input type="hidden" name="_csrf" value={csrf} />
+                        <input type="hidden" name="action" value="delete_image" />
+                        <input type="hidden" name="image_id" value={image.id} />
+                        <button type="submit" class="icon-btn danger" aria-label="Remove image" data-confirm="Remove this image reference? The media object is retained.">
+                          <Icon name="trash" size={13} />
+                        </button>
+                      </form>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <form method="POST" action={action} class="admin-inline-form" enctype="multipart/form-data">
+                <input type="hidden" name="_csrf" value={csrf} />
+                <input type="hidden" name="action" value="add_image" />
+                <div class="field" style="flex:1;">
+                  <label for="additional_image">Add image</label>
+                  <input class="input" id="additional_image" name="additional_image" type="file" accept="image/jpeg,image/png,image/webp" required />
+                </div>
+                <div class="field" style="flex:1;">
+                  <label for="additional_alt">Alt text</label>
+                  <input class="input" id="additional_alt" name="alt_text" placeholder="Describe the image" />
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Upload image</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="admin-panel-head"><div><h2>Card features</h2><p>Shown on package cards.</p></div></div>
+            <div class="admin-panel-body">
+              <div class="pill-line mb-4">
+                {features.map((feature) => (
+                  <span class="menu-admin-item">
+                    {feature.name}
+                    <form method="POST" action={action}>
+                      <input type="hidden" name="_csrf" value={csrf} />
+                      <input type="hidden" name="action" value="delete_feature" />
+                      <input type="hidden" name="feature_id" value={feature.id} />
+                      <button type="submit" aria-label="Remove feature">×</button>
+                    </form>
+                  </span>
+                ))}
+                {features.length === 0 && <span class="text-sm text-muted">No features yet.</span>}
+              </div>
+              <form method="POST" action={action} class="admin-inline-form">
+                <input type="hidden" name="_csrf" value={csrf} />
+                <input type="hidden" name="action" value="add_feature" />
+                <div class="field" style="flex:1;">
+                  <label for="feature_name">Feature</label>
+                  <input class="input" id="feature_name" name="name" placeholder="7-Course Live Dining" required />
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Add feature</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="admin-panel-head"><div><h2>Hero highlights</h2><p>Badges shown on the package hero.</p></div></div>
+            <div class="admin-panel-body">
+              <div class="pill-line mb-4">
+                {bannerFeatures.map((feature) => (
+                  <span class="menu-admin-item">
+                    {feature.name}
+                    <form method="POST" action={action}>
+                      <input type="hidden" name="_csrf" value={csrf} />
+                      <input type="hidden" name="action" value="delete_banner_feature" />
+                      <input type="hidden" name="feature_id" value={feature.id} />
+                      <button type="submit" aria-label="Remove highlight">×</button>
+                    </form>
+                  </span>
+                ))}
+                {bannerFeatures.length === 0 && <span class="text-sm text-muted">No highlights yet.</span>}
+              </div>
+              <form method="POST" action={action} class="admin-inline-form">
+                <input type="hidden" name="_csrf" value={csrf} />
+                <input type="hidden" name="action" value="add_banner_feature" />
+                <div class="field" style="flex:1;">
+                  <label for="banner_name">Highlight</label>
+                  <input class="input" id="banner_name" name="name" placeholder="Live Counters" required />
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Add highlight</button>
+              </form>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div class="admin-panel">
+          <div class="admin-panel-body">
+            <p class="text-sm text-muted">
+              Save the package first — then you can add pricing tiers, menu sections and items.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+
+  {id && (
+    <div class="admin-panel">
+      <div class="admin-panel-head">
+        <div>
+          <h2>Menu sections & selections</h2>
+          <p>Guests pick a limited number of items per section. Click "Edit" to rename sections or edit item names inline.</p>
+        </div>
+        <span class="badge badge-gold">{sections.length} {sections.length === 1 ? 'section' : 'sections'}</span>
+      </div>
+      <div class="admin-panel-body">
+        {sections.map((section) => (
+          <div class="menu-admin-section" id={`section-${section.id}`}>
+            <header class="menu-admin-header">
+              <!-- Normal display view -->
+              <div class="menu-admin-header-content">
+                <div class="menu-admin-header-title">
+                  <strong>{section.title}</strong>
+                  <span class="badge badge-gold" style="font-size:11px;">Max {section.max_selection} selections</span>
+                  <span class="badge badge-muted" style="font-size:11px;">{section.items.length} {section.items.length === 1 ? 'item' : 'items'}</span>
+                </div>
+                <div class="menu-admin-header-actions">
+                  <button type="button" class="btn btn-secondary btn-xs" data-edit-section-btn title="Edit section details">
+                    <Icon name="edit" size={13} /> Edit
+                  </button>
+                  <form method="POST" action={action} style="display:inline;">
+                    <input type="hidden" name="_csrf" value={csrf} />
+                    <input type="hidden" name="action" value="delete_section" />
+                    <input type="hidden" name="section_id" value={section.id} />
+                    <button type="submit" class="btn btn-danger-soft btn-xs" data-confirm={`Delete section "${section.title}"?`} title="Delete section">
+                      <Icon name="trash" size={13} />
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Inline edit form for section -->
+              <form method="POST" action={action} class="menu-admin-edit-form">
+                <input type="hidden" name="_csrf" value={csrf} />
+                <input type="hidden" name="action" value="update_section" />
+                <input type="hidden" name="section_id" value={section.id} />
+                <input
+                  class="input"
+                  name="title"
+                  value={section.title}
+                  placeholder="Section title"
+                  required
+                  style="min-height:30px;height:30px;font-size:12.5px;flex:1;"
+                />
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <span style="font-size:11px;color:var(--muted);white-space:nowrap;">Max picks:</span>
+                  <input
+                    class="input"
+                    name="max_selection"
+                    type="number"
+                    min="1"
+                    value={section.max_selection}
+                    required
+                    style="min-height:30px;height:30px;width:60px;font-size:12.5px;padding:4px 6px;"
+                  />
+                </div>
+                <button type="submit" class="btn btn-primary btn-xs">Save</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-cancel-section-btn>Cancel</button>
+              </form>
+            </header>
+
+            <div class="menu-admin-items">
+              {section.items.map((item) => (
+                <span class:list={['menu-admin-item', { 'is-disabled': item.is_available === 0 }]}>
+                  <!-- Normal item view -->
+                  <span class="item-display-box">
+                    <span class="item-name" title={item.name}>{item.name}</span>
+                    {item.is_available === 0 && <span class="badge badge-muted" style="font-size:10px;padding:1px 5px;">hidden</span>}
+
+                    <button type="button" class="item-btn" data-edit-item-btn title="Edit dish name">
+                      <Icon name="edit" size={11} />
+                    </button>
+
+                    <form method="POST" action={action} style="display:inline-flex;">
+                      <input type="hidden" name="_csrf" value={csrf} />
+                      <input type="hidden" name="action" value="move_item_up" />
+                      <input type="hidden" name="item_id" value={item.id} />
+                      <button type="submit" class="item-btn" aria-label="Move item up" title="Move up">↑</button>
+                    </form>
+
+                    <form method="POST" action={action} style="display:inline-flex;">
+                      <input type="hidden" name="_csrf" value={csrf} />
+                      <input type="hidden" name="action" value="move_item_down" />
+                      <input type="hidden" name="item_id" value={item.id} />
+                      <button type="submit" class="item-btn" aria-label="Move item down" title="Move down">↓</button>
+                    </form>
+
+                    <form method="POST" action={action} style="display:inline-flex;">
+                      <input type="hidden" name="_csrf" value={csrf} />
+                      <input type="hidden" name="action" value="toggle_item" />
+                      <input type="hidden" name="item_id" value={item.id} />
+                      <button type="submit" class="item-btn" title={item.is_available ? 'Hide dish' : 'Show dish'}>
+                        <Icon name={item.is_available ? 'eye' : 'eye-off'} size={11} />
+                      </button>
+                    </form>
+
+                    <form method="POST" action={action} style="display:inline-flex;">
+                      <input type="hidden" name="_csrf" value={csrf} />
+                      <input type="hidden" name="action" value="delete_item" />
+                      <input type="hidden" name="item_id" value={item.id} />
+                      <button type="submit" class="item-btn delete" aria-label="Delete item" data-confirm={`Delete item "${item.name}"?`}>
+                        <Icon name="x" size={12} />
+                      </button>
+                    </form>
+                  </span>
+
+                  <!-- Inline edit item form -->
+                  <form method="POST" action={action} class="item-edit-box">
+                    <input type="hidden" name="_csrf" value={csrf} />
+                    <input type="hidden" name="action" value="update_item" />
+                    <input type="hidden" name="item_id" value={item.id} />
+                    <input
+                      class="item-edit-input"
+                      name="name"
+                      value={item.name}
+                      required
+                    />
+                    <button type="submit" class="item-btn" style="color:var(--success);" title="Save name">
+                      <Icon name="check" size={12} />
+                    </button>
+                    <button type="button" class="item-btn" data-cancel-item-btn title="Cancel">
+                      <Icon name="x" size={12} />
+                    </button>
+                  </form>
+                </span>
+              ))}
+              {section.items.length === 0 && <span class="text-xs text-muted" style="padding:4px 0;">No dishes added yet.</span>}
+            </div>
+
+            <!-- Compact Quick Add Item Bar -->
+            <div class="menu-admin-quick-add">
+              <form method="POST" action={action}>
+                <input type="hidden" name="_csrf" value={csrf} />
+                <input type="hidden" name="action" value="add_item" />
+                <input type="hidden" name="section_id" value={section.id} />
+                <input
+                  class="input"
+                  name="name"
+                  placeholder={`+ Add dish to ${section.title} (e.g., Paneer Tikka Angara)...`}
+                  required
+                />
+                <button type="submit" class="btn btn-secondary btn-xs" style="white-space:nowrap;">
+                  <Icon name="plus" size={13} /> Add dish
+                </button>
+              </form>
+            </div>
+          </div>
+        ))}
+
+        {sections.length === 0 && <p class="text-sm text-muted mb-4">No menu sections yet.</p>}
+
+        <form method="POST" action={action} class="admin-inline-form" style="margin-top:16px;">
+          <input type="hidden" name="_csrf" value={csrf} />
+          <input type="hidden" name="action" value="add_section" />
+          <div class="field" style="flex:1;">
+            <label for="section_title">New section title</label>
+            <input class="input" id="section_title" name="title" placeholder="Dessert Boutique" required />
+          </div>
+          <div class="field">
+            <label for="max_selection">Max selections</label>
+            <input class="input" id="max_selection" name="max_selection" type="number" min="1" value="3" />
+          </div>
+          <button type="submit" class="btn btn-secondary btn-sm">Add section</button>
+        </form>
+      </div>
+    </div>
+  )}
+
+  {id && (
+    <div class="admin-panel">
+      <div class="admin-panel-body">
+        <form method="POST" action={action}>
+          <input type="hidden" name="_csrf" value={csrf} />
+          <input type="hidden" name="action" value="toggle" />
+          <button type="submit" class="btn btn-secondary">{isActive ? 'Hide package from website' : 'Publish package'}</button>
+        </form>
+      </div>
+    </div>
+  )}
+</AdminLayout>

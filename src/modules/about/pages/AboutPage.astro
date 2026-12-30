@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Icon from '../../../components/Icon.astro';
+
+const values = [
+  { icon: 'utensils', title: 'Cooked fresh, on site', body: 'Our kitchen brigade cooks at the venue so every course reaches the table hot and exactly as tasted.' },
+  { icon: 'users', title: 'One accountable planner', body: 'The coordinator who plans your menu stays with you from the first tasting to the final farewell.' },
+  { icon: 'sparkles', title: 'Complete event support', body: 'Catering, mandap and décor, makeup, photography and venue coordination handled by one Ranchi team.' },
+  { icon: 'shield', title: 'Transparent pricing', body: 'Every quotation is itemised — menu, décor and services with no hidden line items.' },
+];
+
+const milestones = [
+  ['2010', 'Natural Catering & Events begins catering weddings and family celebrations in Upper Chutia, Ranchi.'],
+  ['5.0★', 'Rated 5.0 across 85+ public reviews for food, service and event support.'],
+  ['50 km', 'Catering and event support delivered across Ranchi and nearby areas up to 50 km.'],
+  ['2026', 'A full-service catering and event team for weddings, birthdays and corporate occasions.'],
+];
+---
+
+<BaseLayout title="About us | Natural Catering & Events" description="Catering, wedding planning and event services in Ranchi since 2010.">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Our story</span>
+      <h1>Since 2010, catering celebrations across Ranchi.</h1>
+      <p>Natural Catering &amp; Events is a Ranchi catering and event-planning team led by Sanjay — weddings, birthdays, corporate events and complete celebration support.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="split">
+        <div class="split-media">
+          <img src="/storage/assets/banners/catering/banner-hero.webp" alt="Natural Catering & Events celebration" loading="lazy" />
+        </div>
+        <div>
+          <span class="eyebrow">Why families return</span>
+          <h2>One team for the food, the décor and the details in between.</h2>
+          <p class="lead mt-3">
+            Most celebrations falter on coordination, not on flavour. Our kitchen, décor and on-site
+            crews work as one team, so the person who plans your menu also briefs the service captain
+            and the setup crew.
+          </p>
+          <div class="grid-2 mt-8">
+            {values.map((value) => (
+              <div class="feature-tile">
+                <div class="tile-icon"><Icon name={value.icon} size={19} /></div>
+                <h3>{value.title}</h3>
+                <p>{value.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-warm">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Milestones</span>
+        <h2>How we grew</h2>
+      </div>
+      <div class="grid-4">
+        {milestones.map(([year, body]) => (
+          <div class="process-card">
+            <span class="step-index">{year}</span>
+            <p>{body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="contact-strip">
+        <div>
+          <span class="eyebrow" style="color:var(--gold-bright);">Visit us</span>
+          <h2>Taste the menu in person.</h2>
+          <p>Meet the team and sample the menu. Consultations run daily between 9:00 and 22:00.</p>
+        </div>
+        <div class="contact-actions">
+          <a href="/contact" class="btn btn-gold btn-lg">Book a tasting</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

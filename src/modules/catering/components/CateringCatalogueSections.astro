@@ -1,0 +1,158 @@
+---
+import Icon from '../../../components/Icon.astro';
+import MandapCard from '../../../components/MandapCard.astro';
+import StageCard from '../../../components/StageCard.astro';
+import { formatCataloguePrice } from '../../bookings/pricing-core';
+import type {
+  CateringPageEquipmentCategory,
+  CateringPageMandap,
+  CateringPagePackage,
+  CateringPageStage,
+} from '../service';
+
+interface Props {
+  mandaps: CateringPageMandap[];
+  stages: CateringPageStage[];
+  equipment: CateringPageEquipmentCategory[];
+  cateringCollection: CateringPagePackage[];
+}
+
+const { mandaps, stages, equipment, cateringCollection } = Astro.props;
+---
+
+{mandaps.length > 0 && (
+  <section class="section" aria-labelledby="catering-mandaps">
+    <div class="container">
+      <div class="section-head split-head">
+        <div>
+          <span class="eyebrow">Mandap collection</span>
+          <h2 id="catering-mandaps">Ceremony settings with honest dimensions.</h2>
+          <p>
+            Traditional, floral and contemporary mandaps with clear footprints, material notes and
+            custom sizing on request.
+          </p>
+        </div>
+        <a href="/mandaps" class="btn btn-secondary">View all mandaps <Icon name="arrow-right" size={15} /></a>
+      </div>
+      <div class="catalogue-grid catalogue-grid-mandaps">
+        {mandaps.map((mandap) => <MandapCard mandap={mandap} />)}
+      </div>
+    </div>
+  </section>
+)}
+
+{stages.length > 0 && (
+  <section class="section section-warm" aria-labelledby="catering-stages">
+    <div class="container">
+      <div class="section-head split-head">
+        <div>
+          <span class="eyebrow">Stage design studio</span>
+          <h2 id="catering-stages">Reception stages built for the photograph.</h2>
+          <p>
+            Royal, Mughal, botanical and LED concepts — each with a standard footprint and styling
+            notes you can take to your venue.
+          </p>
+        </div>
+        <a href="/stages" class="btn btn-secondary">Explore stage designs <Icon name="arrow-right" size={15} /></a>
+      </div>
+      <div class="catalogue-grid catalogue-grid-stages">
+        {stages.map((stage) => <StageCard stage={stage} />)}
+      </div>
+    </div>
+  </section>
+)}
+
+{cateringCollection.length > 0 && (
+  <section class="section" aria-labelledby="catering-collection">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Catering collection</span>
+        <h2 id="catering-collection">Menus that bring the celebration together.</h2>
+        <p>Administrator-selected packages with clear per-plate pricing or a quotation request.</p>
+      </div>
+      <div class="catalogue-grid">
+        {cateringCollection.map((pkg) => (
+          <article class="catalogue-card">
+            <a class="catalogue-media" href={`/catering/${pkg.slug}`} aria-label={`View ${pkg.name}`}>
+              {pkg.image ? <img src={pkg.image} alt={pkg.name} loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;" /> : <div class="catalogue-media-fallback"><Icon name="utensils" size={38} /></div>}
+              <span class="catalogue-badge">{pkg.category || 'Catering'}</span>
+            </a>
+            <div class="catalogue-body">
+              <h3><a href={`/catering/${pkg.slug}`}>{pkg.name}</a></h3>
+              <p class="catalogue-description">{pkg.description}</p>
+              <div style="font-weight:700;color:var(--gold-ink);font-size:13px;margin:8px 0;">{formatCataloguePrice(pkg.price_per_plate_paise)}{pkg.price_per_plate_paise > 0 ? ' / plate' : ''}</div>
+              <div class="catalogue-foot"><a href={`/catering/${pkg.slug}`} class="btn btn-secondary btn-sm">View package</a></div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{equipment.some((category) => category.items.length > 0) && (
+  <section class="section" aria-labelledby="catering-equipment">
+    <div class="container">
+      <div class="section-head split-head">
+        <div>
+          <span class="eyebrow">Furniture &amp; equipment</span>
+          <h2 id="catering-equipment">Build a practical equipment list.</h2>
+          <p>
+            Curated categories with quantities, finishes and specifications. Add items directly
+            to your requirements and adjust quantities in the planner.
+          </p>
+        </div>
+        <a href="/equipment" class="btn btn-secondary">Browse the catalogue <Icon name="arrow-right" size={15} /></a>
+      </div>
+
+      <div class="equipment-preview-grid">
+        {equipment.filter((category) => category.items.length > 0).map((category) => (
+          <article class="equipment-preview-card">
+            <div class="equipment-preview-head">
+              <span class="equipment-group-icon"><Icon name={category.icon} size={19} /></span>
+              <h3><a href={`/equipment?category=${category.slug}`}>{category.name}</a></h3>
+              <span class="equipment-preview-count">{category.itemCount} {category.itemCount === 1 ? 'item' : 'items'}</span>
+            </div>
+
+            <ul class="equipment-preview-list">
+              {category.items.map((item) => (
+                <li>
+                  <span class="equipment-preview-dot" aria-hidden="true"></span>
+                  <div class="equipment-preview-copy">
+                    <strong>{item.name}</strong>
+                    <small>{item.description}</small>
+                  </div>
+                  <button
+                    type="button"
+                    class="preview-add"
+                    data-add-equipment
+                    data-id={item.id}
+                    data-slug={item.slug}
+                    data-name={item.name}
+                    data-category={category.name}
+                    data-category-slug={category.slug}
+                    data-unit={item.unit}
+                    data-specifications={item.specifications}
+                    data-image={item.image ?? ''}
+                    data-min={item.min_quantity}
+                    data-quantity={item.default_quantity}
+                    aria-label={`Add ${item.name} to requirements`}
+                  >
+                    <Icon name="plus" size={13} /> Add
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            <div class="equipment-preview-foot">
+              <a href={`/equipment?category=${category.slug}`} class="equipment-preview-more">
+                <span>View all {category.itemCount} {category.name.toLowerCase()}</span>
+                <Icon name="arrow-right" size={14} />
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
