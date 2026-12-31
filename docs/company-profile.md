@@ -1,8 +1,8 @@
-# Company profile — Natural Catering & Events
+# Company profile â€” Natural Catering & Events
 
 Researched on 2026-12-09 from the business's printed card and public listings. This file is the
-reference for the business details shown across the site. Update the D1 `site_settings` row (Admin →
-Content → Global Brand & Contact Information) and republish after changing anything here.
+reference for the business details shown across the site. Update the D1 `site_settings` row (Admin â†’
+Content â†’ Global Brand & Contact Information) and republish after changing anything here.
 
 ## Identity
 
@@ -14,7 +14,7 @@ Content → Global Brand & Contact Information) and republish after changing any
 | Proprietor / organiser | Sanjay (Sanjay Sahu) | Card ("Organised by: Sanjay"), reviews, Instagram |
 | Website | https://naturalcateringevents.com | Card |
 | Email | naturalcateringevents@gmail.com | Card |
-| Phone / WhatsApp | +91 91227 73406 | Yappe, Lentlo |
+| Phone / WhatsApp | +91 97988 17242 | Yappe, Lentlo |
 | Instagram | https://www.instagram.com/naturalcateringevents/ | Instagram |
 
 ## Location
@@ -26,7 +26,7 @@ Content → Global Brand & Contact Information) and republish after changing any
 
 ## Hours
 
-- Open daily, 9:00 AM – 10:00 PM
+- Open daily, 9:00 AM â€“ 10:00 PM
 - HomeFoodi describes delivery up to 50 km
 
 ## Reputation
@@ -41,26 +41,26 @@ Content → Global Brand & Contact Information) and republish after changing any
 - Reception, engagement and birthday catering
 - Corporate event catering and event organising
 - Indoor and outdoor occasions
-- Mandap and décor, makeup, photography and venue coordination
+- Mandap and dÃ©cor, makeup, photography and venue coordination
 - Vegetarian and non-vegetarian menus; North Indian and North Eastern cuisines
 
 ## Published pricing (indicative)
 
-- HomeFoodi: vegetarian menus from ₹250 per person; non-vegetarian from ₹300 per person
-- IndiaMART: wedding, event and reception catering at ₹400 per person
+- HomeFoodi: vegetarian menus from â‚¹250 per person; non-vegetarian from â‚¹300 per person
+- IndiaMART: wedding, event and reception catering at â‚¹400 per person
 
 These are third-party listing prices, not a quotation. The site keeps prices as "on request" unless
 they are configured in the catalogue.
 
 ## Sources
 
-- [Natural Catering & Events service — Yappe](https://yappe.in/jharkhand/ranchi/natural-catering-events-service/1866073)
-- [Natural Catering & Events service — Lentlo](https://www.lentlo.com/businesses/natural-catering-events-service)
-- [Natural Catering & Events Service — HomeFoodi](https://homefoodi.com/profile/natural-catering-events-service)
-- [Natural Catering Services — IndiaMART](https://www.indiamart.com/natural-catering-services/)
-- [Natural Catering & Events Services — ServicesCorpo](https://servicescorpo.com/ad/NATURAL-CATERING-&-%20EVENTS-SERVICES/12614)
-- [Natural Catering — Dream Wedding Hub](https://dreamweddinghub.com/all/wedding-caterers/jharkhand/ranchi/natural-catering-a21621)
-- [@naturalcateringevents — Instagram](https://www.instagram.com/naturalcateringevents/)
+- [Natural Catering & Events service â€” Yappe](https://yappe.in/jharkhand/ranchi/natural-catering-events-service/1866073)
+- [Natural Catering & Events service â€” Lentlo](https://www.lentlo.com/businesses/natural-catering-events-service)
+- [Natural Catering & Events Service â€” HomeFoodi](https://homefoodi.com/profile/natural-catering-events-service)
+- [Natural Catering Services â€” IndiaMART](https://www.indiamart.com/natural-catering-services/)
+- [Natural Catering & Events Services â€” ServicesCorpo](https://servicescorpo.com/ad/NATURAL-CATERING-&-%20EVENTS-SERVICES/12614)
+- [Natural Catering â€” Dream Wedding Hub](https://dreamweddinghub.com/all/wedding-caterers/jharkhand/ranchi/natural-catering-a21621)
+- [@naturalcateringevents â€” Instagram](https://www.instagram.com/naturalcateringevents/)
 
 ## Notes
 

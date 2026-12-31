@@ -134,7 +134,7 @@ export class ReceiptService {
       brandName: 'Natural Catering & Events',
       legalName: 'Natural Catering & Events',
       tagline: 'Catering, Wedding Planning & Complete Event Services in Ranchi',
-      phone: '+91 91227 73406',
+      phone: '+91 97988 17242',
       email: 'naturalcateringevents@gmail.com',
       address: 'Dhumsa Toli, Upper Chutia, Ranchi, Jharkhand 834001, India',
       website: 'https://naturalcateringevents.com',

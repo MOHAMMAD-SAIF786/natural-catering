@@ -5,11 +5,11 @@ export const site = {
   shortDescription:
     'Catering, wedding planning and complete event services in Ranchi, Jharkhand — weddings, birthdays, corporate events, décor and venue coordination.',
   location: 'Ranchi, Jharkhand, India',
-  phone: '+91 91227 73406',
+  phone: '+91 97988 17242',
   email: 'naturalcateringevents@gmail.com',
   address: 'Dhumsa Toli, Upper Chutia, Ranchi, Jharkhand 834001, India',
   venueAddress: 'Upper Chutia, Ranchi (Jharkhand)',
-  whatsapp: '919122773406',
+  whatsapp: '919798817242',
   website: 'https://naturalcateringevents.com',
   currency: 'INR',
   locale: 'en-IN',

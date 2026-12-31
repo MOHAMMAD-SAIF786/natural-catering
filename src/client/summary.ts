@@ -352,7 +352,7 @@ function render(card: HTMLElement, options: SummaryOptions): void {
         <a href="/gallery" class="summary-nav-chip">${icon('sparkles', 12)} Gallery</a>
       </div>
       <div class="summary-concierge">
-        <a href="https://wa.me/919122773406?text=Hello%20Event%20Point%20Ranchi%2C%20I%20would%20like%20to%20customize%20my%20event%20package."
+        <a href="https://wa.me/919798817242?text=Hello%20Event%20Point%20Ranchi%2C%20I%20would%20like%20to%20customize%20my%20event%20package."
            target="_blank"
            rel="noopener noreferrer"
            class="summary-wa-btn">

@@ -259,7 +259,7 @@ export class EnquiryReceiptService {
         brandName: settings.name || 'Natural Catering & Events',
         legalName: settings.legalName || 'Natural Catering & Events',
         tagline: settings.tagline || 'Catering, Wedding Planning & Complete Event Services in Ranchi',
-        phone: settings.phone || '+91 91227 73406',
+        phone: settings.phone || '+91 97988 17242',
         email: settings.email || 'naturalcateringevents@gmail.com',
         address: settings.address || 'Dhumsa Toli, Upper Chutia, Ranchi, Jharkhand 834001',
         website: host,

@@ -294,7 +294,7 @@ export function seedDatabase(db: DatabaseSync): void {
 
     insert(`INSERT INTO contact_info (id, address, phone, email) VALUES (1, ?, ?, ?)`, [
       'Dhumsa Toli, Upper Chutia, Ranchi, Jharkhand 834001, India',
-      '+91 91227 73406',
+      '+91 97988 17242',
       'naturalcateringevents@gmail.com',
     ]);
 
